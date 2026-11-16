@@ -23,16 +23,10 @@ from aspect.summary import AspectSummarizer
 sns.set_theme(style="whitegrid")
 sns.set_palette("Blues_d")
 
-# ==========================================
-# INISIALISASI STATE UNTUK TOGGLE SIDEBAR
-# ==========================================
-if 'sidebar_state' not in st.session_state:
-    st.session_state.sidebar_state = 'expanded'
-
 st.set_page_config(
     page_title="Dashboard Analisis Pelabuhan", 
     layout="wide", 
-    initial_sidebar_state=st.session_state.sidebar_state
+    initial_sidebar_state="expanded"
 )
 
 responsive_css = """
@@ -54,7 +48,32 @@ responsive_css = """
     .stApp { background: linear-gradient(180deg, var(--foam) 0%, var(--sand) 55%, #FFFFFF 100%); font-family: 'Inter', sans-serif; color: var(--ink); }
     .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5, .stApp h6 { font-family: 'Sora', sans-serif !important; color: var(--ocean-deep); letter-spacing: -0.01em; }
     .block-container { padding-top: 1.4rem; padding-bottom: 3rem; padding-left: clamp(0.75rem, 3vw, 2.5rem); padding-right: clamp(0.75rem, 3vw, 2.5rem); max-width: 1440px; }
-    #MainMenu, footer, header, [data-testid="stToolbar"] {visibility: hidden;}
+    #MainMenu, footer, [data-testid="stToolbar"] {visibility: hidden;}
+    header[data-testid="stHeader"] { background: transparent; visibility: visible !important; height: 3.5rem; }
+    /* Kontrol ini muncul ketika sidebar dalam keadaan tertutup. */
+    [data-testid="collapsedControl"], [data-testid="stSidebarCollapsedControl"] {
+        display: flex !important; visibility: visible !important; opacity: 1 !important;
+        position: fixed !important; top: .65rem; left: .65rem; z-index: 999999 !important;
+        background: #0A2647 !important; color: white !important;
+        border: 1px solid #1B4372 !important; border-radius: 8px !important;
+        box-shadow: 0 3px 10px rgba(10,38,71,.2) !important;
+    }
+    [data-testid="collapsedControl"] *, [data-testid="stSidebarCollapsedControl"] * { color: white !important; }
+    /* Desktop: sidebar selalu tampil. Mobile: kembali ke perilaku hamburger bawaan Streamlit. */
+    @media (min-width: 769px) {
+        section[data-testid="stSidebar"][aria-expanded="false"] {
+            min-width: 18rem !important;
+            max-width: 18rem !important;
+            transform: translateX(0) !important;
+            visibility: visible !important;
+        }
+        [data-testid="collapsedControl"], [data-testid="stSidebarCollapsedControl"] { display: none !important; }
+    }
+    @media (max-width: 768px) {
+        [data-testid="collapsedControl"], [data-testid="stSidebarCollapsedControl"] {
+            position: static !important; display: flex !important;
+        }
+    }
     hr { border: none; height: 1px; background: linear-gradient(90deg, transparent, rgba(10,38,71,0.15), transparent); margin: 1.6rem 0; }
     ::selection { background: var(--tide-teal); color: white; }
 
@@ -99,6 +118,72 @@ responsive_css = """
     [data-testid="stExpander"] { border-radius: 14px !important; overflow: hidden; border: 1px solid rgba(10,38,71,0.08) !important; }
 
     @media (max-width: 992px) { .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); } }
+    /* Redesign Sprint 2: Light Maritime navigation */
+    .stApp { background: #F7FAFC; }
+    .stApp, .stApp * { color-scheme: light; }
+    /* Kunci input native Streamlit ke tampilan terang meskipun Chrome memakai Dark Mode. */
+    .stApp textarea, .stApp input, .stApp [data-baseweb="select"] > div,
+    .stApp [data-baseweb="input"] > div {
+        background-color: #FFFFFF !important;
+        color: #17293D !important;
+        border-color: #DCE7ED !important;
+    }
+    .stApp textarea, .stApp input { caret-color: #144272 !important; }
+    .stApp textarea::placeholder, .stApp input::placeholder { color: #94A3B8 !important; opacity: 1; }
+    .stApp [data-baseweb="select"] *, .stApp [data-baseweb="input"] * { color: #17293D !important; }
+    .stApp h1, .stApp h2, .stApp h3, .stApp h4 { font-family: 'Sora', sans-serif !important; color: #17293D; }
+    .block-container { max-width: 1440px; padding-top: 1.6rem; }
+    .page-eyebrow { color: #2C9FA3; font-size: .7rem; letter-spacing: .12em; font-weight: 700; text-transform: uppercase; margin-bottom: .25rem; }
+    .page-description { color: #64748B; margin-top: -.25rem; margin-bottom: 1.4rem; max-width: 780px; }
+    .section-card { background: #FFFFFF; border: 1px solid #DCE7ED; border-radius: 14px; padding: 1.25rem; box-shadow: 0 2px 8px rgba(10,38,71,.04); }
+    /* st.markdown tidak dapat membungkus komponen Streamlit di dalam satu div HTML.
+       Sembunyikan wrapper kosong agar tidak menghasilkan garis kartu tanpa isi. */
+    .section-card:empty { display: none; }
+    /* Streamlit menutup HTML di setiap st.markdown; div kosong ini tidak perlu dirender. */
+    .section-card:empty { display: none; }
+    .section-caption { color: #64748B; font-size: .82rem; margin-top: -.35rem; margin-bottom: .85rem; }
+    .dashboard-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 1.15rem 0; }
+    .dashboard-kpi { background: #FFFFFF; border: 1px solid #DCE7ED; border-radius: 12px; padding: 1.1rem; min-height: 138px; box-sizing: border-box; box-shadow: 0 2px 8px rgba(10,38,71,.04); }
+    .dashboard-kpi__top { display: flex; align-items: start; justify-content: space-between; gap: .5rem; }
+    .dashboard-kpi__label { color: #64748B; font-size: .67rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; }
+    .dashboard-kpi__icon { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; font-size: 1rem; }
+    .dashboard-kpi__value { color: #17293D; font-family: 'Sora', sans-serif; font-size: 2rem; font-weight: 700; letter-spacing: -.04em; margin-top: .35rem; }
+    .dashboard-kpi__detail { color: #64748B; font-size: .76rem; border-top: 1px solid #E2E8F0; margin-top: .7rem; padding-top: .55rem; line-height: 1.35; }
+    .source-overview { display: grid; grid-template-columns: 1.15fr 1.15fr 1.4fr; gap: .75rem; padding: .85rem; background: #FFFFFF; border: 1px solid #DCE7ED; border-radius: 12px; margin: 1rem 0 1.4rem; box-shadow: 0 2px 8px rgba(10,38,71,.04); }
+    .source-image { min-height: 118px; border-radius: 9px; background: linear-gradient(135deg, #0A2647, #144272 55%, #2C9FA3); position: relative; overflow: hidden; }
+    .source-image::after { content: '⚓'; position: absolute; color: rgba(255,255,255,.14); font-size: 5rem; right: 1rem; top: 1rem; }
+    .source-image span { position: absolute; left: .7rem; bottom: .7rem; color: white; background: rgba(10,38,71,.8); border-radius: 5px; font-size: .7rem; font-weight: 600; padding: .28rem .45rem; z-index: 1; }
+    .source-overview__content { align-self: center; padding: .35rem .45rem; }
+    .source-overview__eyebrow { color: #2C9FA3; font-size: .65rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .source-overview__title { color: #17293D; font-family: 'Sora', sans-serif; font-size: 1rem; font-weight: 700; margin: .3rem 0; }
+    .source-overview__text { color: #64748B; font-size: .78rem; line-height: 1.45; margin: 0; }
+    section[data-testid="stSidebar"] { background: #0A2647; border-right: 1px solid #153a66; min-width: 18rem !important; }
+    section[data-testid="stSidebar"] * { color: #E5EEF8; }
+    section[data-testid="stSidebar"] .stRadio label { padding: .58rem .7rem; border-radius: 8px; margin: .08rem 0; }
+    /* Hilangkan indikator lingkaran default BaseWeb dari st.radio. */
+    section[data-testid="stSidebar"] [data-baseweb="radio"] > div:first-child,
+    section[data-testid="stSidebar"] [data-baseweb="radio"] > div:first-child > div,
+    section[data-testid="stSidebar"] [data-baseweb="radio"] input[type="radio"] {
+        display: none !important;
+    }
+    section[data-testid="stSidebar"] [data-baseweb="radio"] > div:last-child { margin-left: 0 !important; }
+    section[data-testid="stSidebar"] .stRadio label:has(input:checked) { background: #DCEBFF; }
+    section[data-testid="stSidebar"] .stRadio label:has(input:checked) p { color: #144272 !important; font-weight: 700; }
+    section[data-testid="stSidebar"] .stRadio label:hover { background: #13355e; }
+    section[data-testid="stSidebar"] .stButton > button {
+        background: #0E315A !important; color: #E5EEF8 !important;
+        border: 1px solid #1B4372 !important;
+    }
+    section[data-testid="stSidebar"] .stButton > button:hover { background: #13355E !important; color: white !important; }
+    .sidebar-brand {
+        position: sticky; top: 0; z-index: 20; background: #0A2647;
+        padding: .6rem 0 1rem; border-bottom: 1px solid #1b4372; margin-bottom: 1rem;
+    }
+    .sidebar-brand h2 { color: white !important; font-size: 1.2rem !important; margin: 0 !important; }
+    .sidebar-brand p { color: #B7C8DC !important; font-size: .75rem; margin: .1rem 0 0 !important; }
+    .sidebar-caption { color: #8FA7C2 !important; text-transform: uppercase; letter-spacing: .1em; font-size: .68rem; font-weight: 700; margin: .9rem 0 .35rem; }
+    .team-card { margin-top: 2rem; border: 1px solid #1b4372; background: #0e315a; border-radius: 10px; padding: .75rem; font-size: .78rem; color: white; }
+    @media (max-width: 800px) { .dashboard-kpis, .source-overview { grid-template-columns: 1fr; } }
     @media (max-width: 640px) { .block-container { padding-left: 0.6rem; padding-right: 0.6rem; padding-top: 0.8rem; } .kpi-grid { grid-template-columns: 1fr; gap: 0.65rem; } .hero-banner { border-radius: 14px; } .stTabs [data-baseweb="tab"] { padding: 0.45rem 0.75rem; } }
 </style>
 """
@@ -282,7 +367,292 @@ if df_full is None or df_full.empty:
     st.stop()
 
 # ==========================================
-# SIDEBAR & FILTERING
+# REDESAIN SPRINT 2 — LAYOUT, NAVIGASI, VISUALISASI & INSIGHT
+# Filter dan kartu KPI akan diintegrasikan oleh PIC filter/KPI pada backlog terpisah.
+# ==========================================
+def render_page_header(eyebrow, title, description):
+    st.markdown(f"<div class='page-eyebrow'>{eyebrow}</div>", unsafe_allow_html=True)
+    st.title(title)
+    st.markdown(f"<p class='page-description'>{description}</p>", unsafe_allow_html=True)
+
+
+def render_visualisasi(df):
+    render_page_header(
+        "Analitik ulasan penumpang", "Visualisasi Data",
+        "Ringkasan pola ulasan, rating, sentimen, dan aspek layanan pada terminal ferry Batam."
+    )
+    st.caption("Data aktif: seluruh korpus ulasan bersih. Filter pelabuhan dan periode akan ditambahkan pada backlog PIC Zahra.")
+
+    total_reviews = len(df)
+    average_rating = df['review_rating'].mean()
+    sentiment_counts = df['sentiment'].value_counts()
+    positive_count = int(sentiment_counts.get('POSITIF', 0))
+    neutral_count = int(sentiment_counts.get('NETRAL', 0))
+    negative_count = int(sentiment_counts.get('NEGATIF', 0))
+    positive_percentage = (positive_count / total_reviews * 100) if total_reviews else 0
+    highest_rating = df.groupby('pelabuhan')['review_rating'].mean().sort_values(ascending=False)
+    top_port_name = highest_rating.index[0] if not highest_rating.empty else '-'
+    top_port_rating = highest_rating.iloc[0] if not highest_rating.empty else 0
+
+    st.markdown(f"""
+    <section class="dashboard-kpis">
+      <article class="dashboard-kpi">
+        <div class="dashboard-kpi__top"><span class="dashboard-kpi__label">Total Ulasan Final</span><span class="dashboard-kpi__icon" style="background:#EAF2FC;color:#144272">▤</span></div>
+        <div class="dashboard-kpi__value">{total_reviews:,}</div>
+        <div class="dashboard-kpi__detail">Ulasan bersih yang siap dianalisis oleh sistem.</div>
+      </article>
+      <article class="dashboard-kpi">
+        <div class="dashboard-kpi__top"><span class="dashboard-kpi__label">Rata-rata Rating Pelabuhan</span><span class="dashboard-kpi__icon" style="background:#FFF7E6;color:#D97706">★</span></div>
+        <div class="dashboard-kpi__value">{average_rating:.1f}<span style="font-family:Inter;font-size:.85rem;font-weight:500;color:#64748B"> / 5.0</span></div>
+        <div class="dashboard-kpi__detail">Tertinggi: {top_port_name} ({top_port_rating:.2f}★).</div>
+      </article>
+      <article class="dashboard-kpi">
+        <div class="dashboard-kpi__top"><span class="dashboard-kpi__label">Distribusi Sentimen</span><span class="dashboard-kpi__icon" style="background:#ECFDF3;color:#15803D">◔</span></div>
+        <div class="dashboard-kpi__value" style="color:#15803D">{positive_percentage:.1f}%</div>
+        <div class="dashboard-kpi__detail">Positif: {positive_count:,} &nbsp; • &nbsp; Netral: {neutral_count:,} &nbsp; • &nbsp; Negatif: {negative_count:,}</div>
+      </article>
+    </section>
+    <section class="source-overview">
+      <div class="source-image"><span>Terminal Ferry Batam</span></div>
+      <div class="source-image" style="background:linear-gradient(135deg,#144272,#2C9FA3 58%,#0A2647)"><span>Google Maps Reviews</span></div>
+      <div class="source-overview__content">
+        <div class="source-overview__eyebrow">Sumber Data Penelitian</div>
+        <div class="source-overview__title">Ulasan publik Google Maps hasil scraping</div>
+        <p class="source-overview__text">Dataset terdiri dari {total_reviews:,} ulasan final yang telah melalui pembersihan duplikasi, normalisasi teks, dan ekstraksi aspek sebelum digunakan dalam analisis sentimen SVM.</p>
+      </div>
+    </section>
+    """, unsafe_allow_html=True)
+
+    port_counts = df['pelabuhan'].value_counts().rename_axis('Pelabuhan').reset_index(name='Jumlah Ulasan')
+    rating_by_port = df.groupby('pelabuhan', as_index=False).agg(
+        Rata_Rating=('review_rating', 'mean'), Volume=('review_rating', 'count')
+    )
+    palette = ['#144272', '#2C9FA3', '#4F46E5', '#15803D', '#64748B']
+
+    col_pop, col_rating = st.columns(2)
+    with col_pop:
+        st.markdown("<div class='section-card'>", unsafe_allow_html=True)
+        st.subheader("Popularitas Pelabuhan")
+        st.markdown("<p class='section-caption'>Volume ulasan yang terkumpul pada setiap terminal.</p>", unsafe_allow_html=True)
+        fig_pop = px.bar(port_counts.sort_values('Jumlah Ulasan'), x='Jumlah Ulasan', y='Pelabuhan', orientation='h',
+                         color='Pelabuhan', color_discrete_sequence=palette, text='Jumlah Ulasan')
+        fig_pop.update_layout(showlegend=False, height=360, margin=dict(l=0, r=10, t=5, b=0),
+                              paper_bgcolor='white', plot_bgcolor='white')
+        fig_pop.update_xaxes(showgrid=True, gridcolor='#E2E8F0')
+        fig_pop.update_yaxes(title=None)
+        st.plotly_chart(fig_pop, use_container_width=True)
+        st.markdown("</div>", unsafe_allow_html=True)
+
+    with col_rating:
+        st.markdown("<div class='section-card'>", unsafe_allow_html=True)
+        st.subheader("Rating vs. Volume Ulasan")
+        st.markdown("<p class='section-caption'>Perbandingan tingkat rating dan jumlah ulasan per terminal.</p>", unsafe_allow_html=True)
+        fig_rating = px.scatter(rating_by_port, x='Volume', y='Rata_Rating', size='Volume', color='pelabuhan',
+                                size_max=42, color_discrete_sequence=palette,
+                                hover_name='pelabuhan', labels={'pelabuhan': 'Pelabuhan'})
+        fig_rating.update_layout(height=360, margin=dict(l=0, r=10, t=5, b=0), showlegend=False,
+                                 paper_bgcolor='white', plot_bgcolor='white')
+        fig_rating.update_yaxes(range=[1, 5.2], gridcolor='#E2E8F0', title='Rata-rata rating')
+        fig_rating.update_xaxes(gridcolor='#E2E8F0', title='Jumlah ulasan')
+        st.plotly_chart(fig_rating, use_container_width=True)
+        st.markdown("</div>", unsafe_allow_html=True)
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    st.markdown("<div class='section-card'>", unsafe_allow_html=True)
+    st.subheader("Tren Volume Ulasan Berdasarkan Periode Relatif")
+    st.markdown("<p class='section-caption'>Google Maps menyediakan waktu ulasan dalam format relatif; grafik ini menampilkan estimasi kategori periode tersebut.</p>", unsafe_allow_html=True)
+    trend = df.groupby(['bulan_tahun', 'days_ago']).size().reset_index(name='Jumlah Ulasan').sort_values('days_ago', ascending=False)
+    fig_trend = px.line(trend, x='bulan_tahun', y='Jumlah Ulasan', markers=True, line_shape='linear',
+                        color_discrete_sequence=['#144272'])
+    fig_trend.update_layout(height=350, margin=dict(l=0, r=10, t=10, b=0), paper_bgcolor='white', plot_bgcolor='white')
+    fig_trend.update_xaxes(categoryorder='array', categoryarray=trend['bulan_tahun'].tolist(), title=None, showgrid=False)
+    fig_trend.update_yaxes(gridcolor='#E2E8F0', title='Jumlah ulasan')
+    st.plotly_chart(fig_trend, use_container_width=True)
+    st.markdown("</div>", unsafe_allow_html=True)
+
+    col_sentiment, col_aspect = st.columns(2)
+    with col_sentiment:
+        st.markdown("<div class='section-card'>", unsafe_allow_html=True)
+        st.subheader("Sentimen per Pelabuhan")
+        st.markdown("<p class='section-caption'>Komposisi hasil klasifikasi Positif, Netral, dan Negatif.</p>", unsafe_allow_html=True)
+        sentimen_port = pd.crosstab(df['pelabuhan'], df['sentiment'], normalize='index').mul(100).reset_index()
+        available_sentiments = [x for x in ['POSITIF', 'NETRAL', 'NEGATIF'] if x in sentimen_port.columns]
+        fig_sent = px.bar(sentimen_port, y='pelabuhan', x=available_sentiments, orientation='h', barmode='stack',
+                          color_discrete_map={'POSITIF': '#15803D', 'NETRAL': '#64748B', 'NEGATIF': '#DC2626'},
+                          labels={'value': 'Persentase', 'pelabuhan': ''})
+        fig_sent.update_layout(height=360, margin=dict(l=0, r=10, t=5, b=0), legend_title=None,
+                               paper_bgcolor='white', plot_bgcolor='white')
+        fig_sent.update_xaxes(range=[0, 100], ticksuffix='%', gridcolor='#E2E8F0')
+        st.plotly_chart(fig_sent, use_container_width=True)
+        st.markdown("</div>", unsafe_allow_html=True)
+
+    with col_aspect:
+        st.markdown("<div class='section-card'>", unsafe_allow_html=True)
+        st.subheader("Distribusi Topik Aspek Layanan")
+        st.markdown("<p class='section-caption'>Aspek yang paling sering muncul pada ulasan penumpang.</p>", unsafe_allow_html=True)
+        aspect_data = df[['aspects']].explode('aspects').dropna()
+        aspect_data = aspect_data[aspect_data['aspects'].astype(str).str.strip() != '']
+        if not aspect_data.empty:
+            aspect_counts = aspect_data['aspects'].value_counts().head(8).sort_values().rename_axis('Aspek').reset_index(name='Jumlah')
+            fig_aspect = px.bar(aspect_counts, x='Jumlah', y='Aspek', orientation='h', text='Jumlah', color_discrete_sequence=['#2C9FA3'])
+            fig_aspect.update_layout(height=360, margin=dict(l=0, r=10, t=5, b=0), showlegend=False,
+                                     paper_bgcolor='white', plot_bgcolor='white')
+            fig_aspect.update_xaxes(gridcolor='#E2E8F0')
+            fig_aspect.update_yaxes(title=None)
+            st.plotly_chart(fig_aspect, use_container_width=True)
+        else:
+            st.info("Data aspek layanan belum tersedia.")
+        st.markdown("</div>", unsafe_allow_html=True)
+
+    st.markdown("<br><div class='section-card'>", unsafe_allow_html=True)
+    st.subheader("Ringkasan Fakta Data")
+    negatives = df[df['review_rating'] <= 2]
+    top_port = negatives['pelabuhan'].value_counts()
+    top_issue = df[['aspects', 'review_rating']].explode('aspects')
+    top_issue = top_issue[top_issue['review_rating'] <= 2]['aspects'].dropna().value_counts()
+    best_port = rating_by_port.sort_values('Rata_Rating', ascending=False).iloc[0]
+    c1, c2, c3 = st.columns(3)
+    with c1:
+        if not top_port.empty:
+            st.success(f"**Konsentrasi keluhan**  \n{top_port.index[0]} memiliki {top_port.iloc[0]:,} ulasan rating 1–2.")
+    with c2:
+        if not top_issue.empty:
+            st.warning(f"**Aspek yang perlu diperhatikan**  \n{top_issue.index[0]} paling sering muncul pada ulasan negatif ({top_issue.iloc[0]:,} kali).")
+    with c3:
+        st.info(f"**Rating tertinggi**  \n{best_port['pelabuhan']} memiliki rata-rata rating {best_port['Rata_Rating']:.2f} dari {int(best_port['Volume']):,} ulasan.")
+    st.markdown("</div>", unsafe_allow_html=True)
+
+
+def render_data_ulasan(df):
+    render_page_header("Korpus terkurasi", "Data Ulasan", "Daftar ulasan publik Google Maps yang digunakan oleh sistem analisis sentimen.")
+    keyword = st.text_input("Cari kata pada ulasan", placeholder="Contoh: antre, toilet, pelayanan")
+    table = df.copy()
+    if keyword:
+        table = table[table['review_text'].str.contains(keyword, case=False, na=False)]
+    display = table[['pelabuhan', 'review_rating', 'review_text', 'sentiment', 'bulan_tahun']].rename(columns={
+        'pelabuhan': 'Pelabuhan', 'review_rating': 'Rating', 'review_text': 'Teks Ulasan', 'sentiment': 'Sentimen', 'bulan_tahun': 'Periode Relatif'
+    })
+    st.dataframe(display, use_container_width=True, height=600, hide_index=True)
+    st.caption(f"Menampilkan {len(display):,} dari {len(df):,} ulasan.")
+
+
+def render_wordcloud_heatmap(df):
+    render_page_header("Eksplorasi korpus", "WordCloud & Heatmap", "Kata dominan dan persebaran keluhan berdasarkan terminal serta periode relatif.")
+    col_wc, col_hm = st.columns(2)
+    with col_wc:
+        st.markdown("<div class='section-card'>", unsafe_allow_html=True)
+        st.subheader("WordCloud Ulasan Penumpang")
+        text_col = 'wordcloud_text' if 'wordcloud_text' in df.columns else 'final_text'
+        corpus = ' '.join(df[text_col].dropna().astype(str))
+        if corpus.strip():
+            cloud = WordCloud(width=900, height=550, background_color='white', colormap='viridis', collocations=False).generate(corpus)
+            fig, ax = plt.subplots(figsize=(9, 5))
+            ax.imshow(cloud, interpolation='bilinear'); ax.axis('off')
+            st.pyplot(fig, use_container_width=True)
+            plt.close(fig)
+        st.markdown("</div>", unsafe_allow_html=True)
+    with col_hm:
+        st.markdown("<div class='section-card'>", unsafe_allow_html=True)
+        st.subheader("Heatmap Distribusi Keluhan")
+        negative = df[df['review_rating'] <= 2]
+        pivot = pd.crosstab(negative['pelabuhan'], negative['bulan_tahun'])
+        order = df[['bulan_tahun', 'days_ago']].drop_duplicates().sort_values('days_ago', ascending=False)['bulan_tahun'].tolist()
+        pivot = pivot.reindex(columns=[x for x in order if x in pivot.columns], fill_value=0)
+        if not pivot.empty:
+            fig, ax = plt.subplots(figsize=(10, 5))
+            sns.heatmap(pivot, cmap='Reds', annot=True, fmt='d', linewidths=.5, linecolor='white', ax=ax)
+            ax.set_xlabel('Periode relatif'); ax.set_ylabel('Pelabuhan')
+            plt.xticks(rotation=45, ha='right'); st.pyplot(fig, use_container_width=True); plt.close(fig)
+        else:
+            st.info("Tidak ada ulasan negatif pada data aktif.")
+        st.markdown("</div>", unsafe_allow_html=True)
+
+
+def render_prediction():
+    render_page_header("Inference engine", "Prediksi Sentimen (SVM)", "Uji satu teks ulasan untuk melihat hasil klasifikasi model SVM dan probabilitas tiga kelas sentimen.")
+    if svm_model is None or tfidf_vectorizer is None:
+        st.error("Model SVM atau vectorizer belum tersedia.")
+        return
+    text_input = st.text_area("Masukkan ulasan terkait pelayanan pelabuhan", height=160, placeholder="Contoh: Antrean loket sangat panjang dan ruang tunggu panas.")
+    if st.button("Analisis Ulasan (SVM)", type="primary"):
+        if not text_input.strip():
+            st.warning("Masukkan teks ulasan terlebih dahulu.")
+            return
+        clean_text = preprocess_text_svm(text_input)
+        vector = tfidf_vectorizer.transform([clean_text])
+        prediction = str(svm_model.predict(vector)[0]).upper()
+        probabilities = svm_model.predict_proba(vector)[0] if hasattr(svm_model, 'predict_proba') else None
+        color = {'POSITIF': '#15803D', 'NETRAL': '#64748B', 'NEGATIF': '#DC2626'}.get(prediction, '#144272')
+        left, right = st.columns(2)
+        with left:
+            st.markdown(f"<div class='section-card'><div class='page-eyebrow'>Hasil klasifikasi</div><h2 style='color:{color}'>{prediction}</h2><p>Teks bersih: <code>{clean_text}</code></p></div>", unsafe_allow_html=True)
+        with right:
+            if probabilities is not None:
+                st.markdown("<div class='section-card'>", unsafe_allow_html=True)
+                st.subheader("Probabilitas Kelas")
+                for label, value in zip(svm_model.classes_, probabilities):
+                    st.progress(float(value), text=f"{str(label).title()}: {value:.1%}")
+                st.markdown("</div>", unsafe_allow_html=True)
+
+
+def render_evaluasi():
+    render_page_header("Validasi model", "Evaluasi Kinerja Model SVM", "Metrik performa model klasifikasi yang tersimpan dari proses pelatihan terakhir.")
+    metrics_path = os.path.join('data', 'models', 'eval_metrics.json')
+    if not os.path.exists(metrics_path):
+        st.warning("File metrik evaluasi belum tersedia. Jalankan pelatihan model terlebih dahulu.")
+        return
+    with open(metrics_path, 'r') as file:
+        metrics = json.load(file)
+    a, b, c, d = st.columns(4)
+    a.metric('Akurasi', f"{metrics.get('accuracy', 0):.1%}")
+    b.metric('Precision', f"{metrics.get('precision', 0):.1%}")
+    c.metric('Recall', f"{metrics.get('recall', 0):.1%}")
+    d.metric('F1-Score', f"{metrics.get('f1_score', 0):.1%}")
+    cm = np.array(metrics.get('confusion_matrix', []))
+    if cm.size:
+        st.markdown("<br><div class='section-card'>", unsafe_allow_html=True)
+        st.subheader("Matriks Konfusi")
+        fig, ax = plt.subplots(figsize=(8, 5))
+        sns.heatmap(cm, annot=True, fmt='d', cmap='Blues', xticklabels=metrics.get('labels'), yticklabels=metrics.get('labels'), ax=ax)
+        ax.set_xlabel('Prediksi'); ax.set_ylabel('Aktual')
+        st.pyplot(fig, use_container_width=True); plt.close(fig)
+        st.markdown("</div>", unsafe_allow_html=True)
+
+
+with st.sidebar:
+    st.markdown("<div class='sidebar-brand'><h2>⚓ SIPelabuhan</h2><p>Ferry Batam (D3 AI PBL)</p></div>", unsafe_allow_html=True)
+    st.markdown("<div class='sidebar-caption'>Menu Utama</div>", unsafe_allow_html=True)
+    page_options = {
+        '▦  Visualisasi Data': 'Visualisasi Data',
+        '▤  Data Ulasan': 'Data Ulasan',
+        '☁  WordCloud & Heatmap': 'WordCloud & Heatmap',
+        '◉  Prediksi Sentimen (SVM)': 'Prediksi Sentimen (SVM)',
+        '▣  Evaluasi Model': 'Evaluasi Model',
+    }
+    selected_menu = st.radio("Navigasi", list(page_options), label_visibility='collapsed')
+    active_page = page_options[selected_menu]
+    if st.button('↻ Segarkan Tampilan', use_container_width=True):
+        st.cache_data.clear(); st.cache_resource.clear(); st.rerun()
+    st.markdown("<div class='team-card'>🤖 <b>Tim Peneliti AI</b><br><span style='color:#9DC4E8'>● Online / Streamlit</span></div>", unsafe_allow_html=True)
+
+# Seluruh korpus dipakai sementara. Komponen filter dan KPI disiapkan pada backlog PIC Zahra.
+df_working = df_full.copy()
+if active_page == 'Visualisasi Data':
+    render_visualisasi(df_working)
+elif active_page == 'Data Ulasan':
+    render_data_ulasan(df_working)
+elif active_page == 'WordCloud & Heatmap':
+    render_wordcloud_heatmap(df_working)
+elif active_page == 'Prediksi Sentimen (SVM)':
+    render_prediction()
+else:
+    render_evaluasi()
+
+# Kode dashboard lama di bawah dipertahankan sementara sebagai referensi saat migrasi selesai.
+st.stop()
+
+# ==========================================
+# SIDEBAR & FILTERING (LEGACY)
 # ==========================================
 with st.sidebar:
     if logo_polibatam:

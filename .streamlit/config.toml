@@ -1,0 +1,8 @@
+[theme]
+# Tetap gunakan tema terang walaupun sistem operasi atau browser memakai dark mode.
+base = "light"
+primaryColor = "#144272"
+backgroundColor = "#F7FAFC"
+secondaryBackgroundColor = "#EAF6F6"
+textColor = "#17293D"
+font = "sans serif"
