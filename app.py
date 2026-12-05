@@ -32,7 +32,8 @@ st.markdown(
     :root { --navy:#0A2647; --blue:#144272; --teal:#2C9FA3; --bg:#F7FAFC; --line:#DCE7ED; --ink:#17293D; --muted:#64748B; }
     .stApp { background:var(--bg); color:var(--ink); font-family:Inter,sans-serif; }
     .stApp, .stApp * { color-scheme:light; }
-    #MainMenu, footer, [data-testid="stToolbar"], header[data-testid="stHeader"] { visibility:hidden; height:0; }
+    #MainMenu, footer, [data-testid="stToolbar"] { visibility:hidden; height:0; }
+    header[data-testid="stHeader"] { visibility:hidden; height:0; }
     .block-container { max-width:none; padding:1.35rem 1.1rem 3rem; }
     h1,h2,h3 { font-family:'Plus Jakarta Sans',sans-serif !important; color:var(--ink) !important; letter-spacing:-.03em; }
     h1 { font-size:1.72rem !important; margin:.12rem 0 .25rem !important; }
@@ -110,7 +111,26 @@ st.markdown(
     textarea, input, [data-baseweb="select"] > div { background:#fff !important; color:var(--ink) !important; border-color:var(--line) !important; }
     textarea::placeholder, input::placeholder { color:#94A3B8 !important; }
     [data-testid="stDataFrame"] { border:1px solid var(--line); border-radius:10px; overflow:hidden; }
-    @media(max-width:800px){ .block-container{padding:1rem .8rem 2rem;} .source-card{grid-template-columns:1fr;} .team-card{position:static;width:100%;margin-top:1rem;} }
+    @media(max-width:800px){
+      /* Tombol hamburger bawaan Streamlit harus terlihat agar sidebar dapat dibuka/tutup di mobile. */
+      header[data-testid="stHeader"] {
+        visibility:visible !important; height:3.5rem !important; background:#F7FAFC !important;
+        border-bottom:1px solid #DCE7ED !important;
+      }
+      header[data-testid="stHeader"] [data-testid="stToolbar"],
+      header[data-testid="stHeader"] #MainMenu { visibility:hidden !important; }
+      button[data-testid="stExpandSidebarButton"],
+      [data-testid="stSidebarCollapsedControl"],
+      [data-testid="collapsedControl"],
+      [data-testid="stSidebarCollapseButton"] {
+        display:flex !important; visibility:visible !important; opacity:1 !important;
+        color:#0A2647 !important; background:#FFFFFF !important; border:1px solid #DCE7ED !important;
+        border-radius:8px !important; margin:.55rem !important;
+      }
+      .block-container{padding:1rem .8rem 2rem;}
+      .source-card{grid-template-columns:1fr;}
+      .team-card{position:static;width:100%;margin-top:1rem;}
+    }
     </style>
     """,
     unsafe_allow_html=True,
