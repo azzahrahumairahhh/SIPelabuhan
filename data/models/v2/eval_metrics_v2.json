@@ -1,0 +1,71 @@
+{
+  "dataset": "data\\processed\\final_dataset_v2.csv",
+  "total_rows": 2811,
+  "test_rows": 563,
+  "label_source": "sentiment_actual diturunkan dari rating (1-2 negatif, 3 netral, 4-5 positif)",
+  "accuracy": 0.7104795737122558,
+  "precision_weighted": 0.7439282979662039,
+  "recall_weighted": 0.7104795737122558,
+  "f1_weighted": 0.7241281918762792,
+  "f1_macro": 0.5604207426473474,
+  "confusion_matrix": [
+    [
+      49,
+      9,
+      14
+    ],
+    [
+      15,
+      21,
+      36
+    ],
+    [
+      28,
+      61,
+      330
+    ]
+  ],
+  "labels": [
+    "NEGATIF",
+    "NETRAL",
+    "POSITIF"
+  ],
+  "class_weights": {
+    "NEGATIF": 2.5839080459770116,
+    "NETRAL": 2.62004662004662,
+    "POSITIF": 0.4481658692185008
+  },
+  "classification_report": {
+    "NEGATIF": {
+      "precision": 0.532608695652174,
+      "recall": 0.6805555555555556,
+      "f1-score": 0.5975609756097561,
+      "support": 72.0
+    },
+    "NETRAL": {
+      "precision": 0.23076923076923078,
+      "recall": 0.2916666666666667,
+      "f1-score": 0.25766871165644173,
+      "support": 72.0
+    },
+    "POSITIF": {
+      "precision": 0.868421052631579,
+      "recall": 0.7875894988066826,
+      "f1-score": 0.8260325406758448,
+      "support": 419.0
+    },
+    "accuracy": 0.7104795737122558,
+    "macro avg": {
+      "precision": 0.5439329930176612,
+      "recall": 0.586603907009635,
+      "f1-score": 0.5604207426473474,
+      "support": 563.0
+    },
+    "weighted avg": {
+      "precision": 0.7439282979662039,
+      "recall": 0.7104795737122558,
+      "f1-score": 0.7241281918762792,
+      "support": 563.0
+    }
+  }
+}
