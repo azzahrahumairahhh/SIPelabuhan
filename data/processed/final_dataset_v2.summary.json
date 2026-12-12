@@ -1,0 +1,21 @@
+{
+  "generated_at": "2026-12-06T12:28:00",
+  "input_file": "C:\\laragon\\www\\SIPelabuhan\\data\\raw\\raw_reviews.csv",
+  "output_file": "data\\processed\\final_dataset_v2.csv",
+  "translation_enabled": false,
+  "rows_raw": 3041,
+  "rows_final": 2811,
+  "duplicates_removed_or_empty": 230,
+  "locations": {
+    "Telaga Punggur Ferry Terminal": 1153,
+    "Batam Centre Ferry Terminal": 738,
+    "Nongsapura Ferry Terminal": 355,
+    "Harbour Bay Ferry Terminal": 312,
+    "Sekupang Ferry Terminal": 253
+  },
+  "rating_based_sentiment": {
+    "POSITIF": 2091,
+    "NEGATIF": 362,
+    "NETRAL": 358
+  }
+}
