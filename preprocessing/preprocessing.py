@@ -9,7 +9,7 @@ from langdetect import detect, DetectorFactory
 DetectorFactory.seed = 0 
 
 class TextPreprocessor:
-    def __init__(self, translate_enabled=True):
+    def __init__(self):
         print("Mempersiapkan modul NLP Sastrawi dan Kamus...")
         
         factory_stem = StemmerFactory()
@@ -21,17 +21,18 @@ class TextPreprocessor:
         self.custom_stopwords = {
             'pelabuhan', 'ferry', 'terminal', 'batam', 'centre', 'center', 'sekupang', 
             'punggur', 'telaga', 'nongsapura', 'harbour', 'bay', 'singapore', 'singapura',
-            'bintan', 'tanjung', 'pinang', 'kapal', 'nya', 'yg', 'di', 'ke', 'dari', 
-            'ini', 'itu', 'untuk', 'dan', 'dengan', 'ada', 'bisa', 'sudah', 'sangat',
+            'bintan', 'tanjung', 'pinang', 'kapal', 'tiket', 'nya', 'yg', 'di', 'ke', 'dari', 
+            'ini', 'itu', 'untuk', 'dan', 'dengan', 'ada', 'tidak', 'bisa', 'sudah', 'sangat',
             'tempat', 'kalau', 'buat', 'juga', 'aja', 'sih', 'ya', 'yang', 'time', 'dont', 
             'told', 'staff', 'good', 'nice', 'very', 'just', 'only', 'penumpang', 'orang', 
             'menit', 'jam', 'hari', 'labuh', 'tumpang', 'feri', 'anda', 'saya', 'aku', 'dia', 
             'mereka', 'kami', 'kita', 'kalian', 'sini', 'sana', 'situ', 'mana', 'apa', 'siapa', 
             'kapan', 'masuk', 'keluar', 'datang', 'pergi', 'jalan', 'naik', 'turun', 'beli', 
-            'bayar', 'minta', 'ambil', 'bawa', 'beri', 'tugas', 'kerja', 'lalu', 
+            'bayar', 'minta', 'ambil', 'bawa', 'beri', 'tugas', 'kerja', 'tunggu', 'lalu', 
             'selalu', 'pernah', 'bikin', 'kasih', 'suruh', 'tanya', 'lihat', 'sekali', 'paling', 
             'banyak', 'banget', 'lebih', 'harus', 'cuma', 'hanya', 'biar', 'kalo', 'karena', 
-            'karna', 'cukup', 'benar', 'uban', 'tanjungpinang', 
+            'karna', 'bukan', 'belum', 'jangan', 'cukup', 'benar', 'loket', 'konter', 'counter', 
+            'gate', 'gerbang', 'paspor', 'passport', 'visa', 'roro', 'uban', 'tanjungpinang', 
             'pulau', 'malaysia', 'indonesia', 'uang', 'barang', 'bagasi', 'dalam', 'atas', 
             'bawah', 'luar', 'depan', 'belakang', 'satu', 'dua', 'tiga', 'kali', 'detik', 
             'bulan', 'tahun', 'waktu', 'sekarang', 'nanti', 'besok', 'awal', 'akhir',
@@ -61,10 +62,7 @@ class TextPreprocessor:
             'domestik', 'domestic', 'city', 'trip', 'travel', 'penumpang'
         }
         
-        # Negasi dan istilah layanan merupakan fitur penting untuk SVM serta analisis aspek.
-        # Keduanya tidak boleh hilang pada tahap stopword removal.
-        self.negation_terms = {'tidak', 'bukan', 'belum', 'jangan', 'tanpa', 'kurang', 'gagal'}
-        self.all_stopwords = self.base_stopwords.union(self.custom_stopwords).difference(self.negation_terms)
+        self.all_stopwords = self.base_stopwords.union(self.custom_stopwords)
         
         self.slang_dict = {
             'bgus': 'bagus', 'bgt': 'banget', 'bgs': 'bagus', 'brg': 'barang',
@@ -76,7 +74,6 @@ class TextPreprocessor:
             'skrg': 'sekarang', 'sy': 'saya', 'ak': 'aku', 'blm': 'belum',
             'gajelas': 'tidak jelas', 'trs': 'terus'
         }
-        self.translate_enabled = translate_enabled
 
     def remove_emoji(self, text):
         return emoji.replace_emoji(text, replace='')
@@ -99,8 +96,6 @@ class TextPreprocessor:
     def translate_to_indo(self, text):
         try:
             if not text.strip(): return text
-            if not self.translate_enabled:
-                return text
             lang = detect(text)
             if lang != 'id':
                 translator = GoogleTranslator(source='auto', target='id')
