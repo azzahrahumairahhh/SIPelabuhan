@@ -20,6 +20,13 @@ from Sastrawi.StopWordRemover.StopWordRemoverFactory import (
 from wordcloud import WordCloud
 
 from config import DATA_PROCESSED
+from preprocessing.preprocessing import TextPreprocessor
+
+
+ACTIVE_DATASET_PATH = os.path.join(DATA_PROCESSED, "final_dataset_dashboard_v2.csv")
+ACTIVE_MODEL_PATH = os.path.join("data", "models", "v2", "svm_model_v2.pkl")
+ACTIVE_VECTORIZER_PATH = os.path.join("data", "models", "v2", "tfidf_vectorizer_v2.pkl")
+ACTIVE_METRICS_PATH = os.path.join("data", "models", "v2", "eval_metrics_v2.json")
 
 
 st.set_page_config(page_title="SIPelabuhan", page_icon="⚓", layout="wide", initial_sidebar_state="expanded")
@@ -146,9 +153,10 @@ def preprocessing_tools():
 
 
 def preprocess_text(text):
-    stemmer, remover = preprocessing_tools()
-    text = re.sub(r"[^a-z\s]", " ", str(text).lower())
-    return stemmer.stem(remover.remove(re.sub(r"\s+", " ", text).strip()))
+    # Harus identik dengan tahap preprocessing pelatihan model v2.
+    processor = TextPreprocessor(translate_enabled=False)
+    semi_clean = processor.semi_clean_pipeline(text)
+    return processor.final_clean_pipeline(semi_clean)
 
 
 def parse_relative_time(value):
@@ -169,7 +177,7 @@ def parse_relative_time(value):
 
 @st.cache_data(ttl="1d")
 def load_data():
-    path = os.path.join(DATA_PROCESSED, "final_dataset.csv")
+    path = ACTIVE_DATASET_PATH
     if not os.path.exists(path):
         return pd.DataFrame()
     data = pd.read_csv(path)
@@ -195,7 +203,7 @@ def load_data():
 @st.cache_resource
 def load_model():
     try:
-        return joblib.load("data/models/svm_model.pkl"), joblib.load("data/models/tfidf_vectorizer.pkl")
+        return joblib.load(ACTIVE_MODEL_PATH), joblib.load(ACTIVE_VECTORIZER_PATH)
     except FileNotFoundError:
         return None, None
 
@@ -203,7 +211,7 @@ def load_model():
 df_full = load_data()
 svm_model, vectorizer = load_model()
 if df_full.empty:
-    st.error("Dataset belum tersedia. Jalankan preprocessing hingga menghasilkan `data/processed/final_dataset.csv`.")
+    st.error("Dataset dashboard belum tersedia. Jalankan `preprocessing/prepare_dashboard_dataset_v2.py`.")
     st.stop()
 
 
@@ -405,14 +413,15 @@ def render_prediction():
 
 def render_evaluasi():
     page_heading("Validasi model", "Evaluasi Kinerja Model SVM", "Metrik performa yang tersimpan dari pelatihan model terakhir dan visualisasi confusion matrix.")
-    path = os.path.join("data", "models", "eval_metrics.json")
+    path = ACTIVE_METRICS_PATH
     if not os.path.exists(path):
         st.warning("File metrik evaluasi belum tersedia. Jalankan pelatihan model terlebih dahulu.")
         return
     with open(path, encoding="utf-8") as file:
         metrics = json.load(file)
     cols = st.columns(4)
-    for column, label, key in zip(cols, ["Akurasi", "Precision", "Recall", "F1-Score"], ["accuracy", "precision", "recall", "f1_score"]):
+    metric_keys = ["accuracy", "precision_weighted", "recall_weighted", "f1_weighted"]
+    for column, label, key in zip(cols, ["Akurasi", "Precision", "Recall", "F1-Score"], metric_keys):
         column.metric(label, f"{metrics.get(key, 0):.1%}")
     matrix = np.array(metrics.get("confusion_matrix", []))
     if matrix.size:
@@ -424,7 +433,7 @@ def render_evaluasi():
             ax.set_xlabel("Prediksi"); ax.set_ylabel("Aktual"); st.pyplot(fig, use_container_width=True); plt.close(fig)
         with right, st.container(border=True):
             st.subheader("Catatan Evaluasi")
-            st.markdown("Model dievaluasi menggunakan pembagian data latih dan data uji. Gunakan metrik accuracy, precision, recall, dan F1-score secara bersamaan agar penilaian tidak hanya bergantung pada satu angka.")
+            st.markdown("Baseline model v2 dievaluasi dengan pembagian data latih/uji 80:20. Label awal berasal dari rating bintang, sehingga hasil evaluasi perlu dibaca sebagai baseline dan dilengkapi audit label manual.")
 
 
 with st.sidebar:
